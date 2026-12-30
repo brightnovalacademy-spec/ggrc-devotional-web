@@ -3,7 +3,7 @@ import { ArrowRight, Bell, MessageCircle } from "lucide-react";
 
 export function ChannelBanner() {
   return (
-    <section className="my-10 overflow-hidden rounded-2xl border border-gold-500/40 bg-ink-950 p-6 text-white shadow-lg sm:p-8">
+    <section className="my-10 overflow-hidden rounded-2xl border border-gold-500/50 bg-royal-900 p-6 text-white shadow-lg sm:p-8">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/40 bg-gold-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-300">

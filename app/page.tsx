@@ -110,23 +110,23 @@ export default async function HomePage() {
         </Link>
       )}
 
-      {/* 1. Full-Bleed Parallax Sanctuary Hero */}
+      {/* 1. Full-Bleed Royal Blue & Gold Parallax Hero */}
       {today ? (
-        <section className="relative overflow-hidden rounded-[2.25rem] border border-gold-500/50 bg-ink-950 text-white shadow-2xl gold-border-glow">
+        <section className="relative overflow-hidden rounded-[2.25rem] border border-gold-500/55 bg-royal-950 text-white shadow-2xl gold-border-glow">
           <ParallaxBackdrop imageUrl={heroImage} />
 
-          {/* Multi-layer Obsidian & Warm Gold Vignette */}
+          {/* Multi-layer Royal Blue & Warm Gold Vignette */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/75 to-ink-950/35"
+            className="absolute inset-0 bg-gradient-to-t from-royal-950 via-royal-900/78 to-royal-950/40"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.28),transparent_55%)]"
+            className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.3),transparent_55%)]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(212,175,55,0.14),transparent_50%)]"
+            className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(27,66,163,0.4),transparent_55%)]"
           />
 
           <div className="relative z-10 flex flex-col justify-between gap-8 p-6 sm:p-10 md:p-14">
@@ -163,7 +163,7 @@ export default async function HomePage() {
             </div>
 
             {/* Anchor Scripture Glass Card */}
-            <blockquote className="max-w-2xl rounded-2xl border border-gold-500/35 border-l-4 border-l-gold-500 bg-ink-950/70 p-5 backdrop-blur-md transition duration-300 hover:border-gold-400/70 sm:p-6">
+            <blockquote className="max-w-2xl rounded-2xl border border-gold-500/40 border-l-4 border-l-gold-500 bg-royal-950/75 p-5 backdrop-blur-md transition duration-300 hover:border-gold-400/75 sm:p-6">
               <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.16em] text-gold-400">
                 <span>Lead Text · KJV</span>
                 <span>{today.leadScriptureRef}</span>
@@ -383,7 +383,7 @@ export default async function HomePage() {
 
             <Link
               href="/give"
-              className="group rounded-2xl border border-gold-500/60 bg-ink-950 p-5 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:border-gold-400 hover:shadow-xl"
+              className="group rounded-2xl border border-gold-500/65 bg-royal-900 p-5 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:border-gold-400 hover:bg-royal-800 hover:shadow-xl"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-500 text-ink-950">
                 <Heart className="h-5 w-5" />

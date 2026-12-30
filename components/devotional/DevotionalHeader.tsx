@@ -10,7 +10,7 @@ export function DevotionalHeader({ devotional }: { devotional: Devotional }) {
   return (
     <header className="space-y-5 border-b border-[var(--border-subtle)] pb-6">
       {/* Sermon Background Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-gold-500/40 bg-ink-950 text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl border border-gold-500/45 bg-royal-950 text-white shadow-xl">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -18,7 +18,7 @@ export function DevotionalHeader({ devotional }: { devotional: Devotional }) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/75 to-ink-950/40"
+          className="absolute inset-0 bg-gradient-to-t from-royal-950 via-royal-900/78 to-royal-950/40"
         />
         <div
           aria-hidden="true"

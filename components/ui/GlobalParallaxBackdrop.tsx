@@ -89,13 +89,13 @@ export function GlobalParallaxBackdrop() {
         })}
       </div>
 
-      {/* Mode-aware veil so light images stay luminous & dark images stay rich and readable */}
+      {/* Mode-aware veil: luminous White in Light mode, deep Royal Blue in Dark mode */}
       <div
         className={`absolute inset-0 transition-colors duration-500 ${
-          theme === "dark" ? "bg-ink-950/72" : "bg-white/45"
+          theme === "dark" ? "bg-royal-950/75" : "bg-white/55"
         }`}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.14),transparent_65%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(212,175,55,0.16),transparent_65%)]" />
     </div>
   );
 }

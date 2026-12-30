@@ -5,24 +5,26 @@
 @layer base {
   :root {
     --bg-page: #FFFFFF;
-    --bg-surface: #FAF8F3;
+    --bg-surface: #F5F8FD;
     --bg-card: #FFFFFF;
-    --text-primary: #0A0A0A;
-    --text-secondary: #4F4F4F;
-    --border-subtle: #E7E2D6;
+    --text-primary: #0B1738;
+    --text-secondary: #3B4B6B;
+    --border-subtle: #DCE4F2;
     --accent-gold: #D4AF37;
     --accent-gold-dark: #B38B22;
+    --accent-royal: #0D2054;
   }
 
   .dark {
-    --bg-page: #0A0A0A;
-    --bg-surface: #141414;
-    --bg-card: #181818;
-    --text-primary: #F7F5F0;
-    --text-secondary: #B0AEA8;
-    --border-subtle: #2A2720;
+    --bg-page: #07112B;
+    --bg-surface: #0D1C42;
+    --bg-card: #11224E;
+    --text-primary: #FFFFFF;
+    --text-secondary: #CBD5E1;
+    --border-subtle: #1F356E;
     --accent-gold: #E1B236;
     --accent-gold-dark: #D4AF37;
+    --accent-royal: #1B42A3;
   }
 
   /* Christmas Theme (Dec 24 – Dec 28) */
@@ -45,10 +47,10 @@
     --border-subtle: #E8D9A8;
   }
   .dark.theme-new-year {
-    --bg-page: #07080F;
-    --bg-surface: #0F1222;
-    --bg-card: #14182B;
-    --border-subtle: #2B304D;
+    --bg-page: #07112B;
+    --bg-surface: #0E1D45;
+    --bg-card: #132557;
+    --border-subtle: #284085;
     --accent-gold: #F2D06B;
   }
 
@@ -73,8 +75,12 @@
     background: linear-gradient(135deg, #D4AF37 0%, #F2DC96 50%, #B38B22 100%);
   }
 
+  .royal-gradient {
+    background: linear-gradient(135deg, #071234 0%, #0D2054 55%, #153484 100%);
+  }
+
   .gold-border-glow {
-    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.28), 0 8px 30px -12px rgba(212, 175, 55, 0.18);
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 16px 40px -14px rgba(13, 32, 84, 0.38);
   }
 
   .reveal-hidden {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Bell, MessageCircle } from "lucide-react";
+import { EnableDailyPushButton } from "@/components/pwa/EnableDailyPushButton";
 
 export function ChannelBanner() {
   return (
@@ -20,13 +21,14 @@ export function ChannelBanner() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <EnableDailyPushButton variant="banner" />
           <a
             href="/api/reminder/ics"
             download="ggrc-daily-reminder.ics"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-xs font-semibold text-white transition hover:border-gold-400"
           >
             <Bell className="h-3.5 w-3.5 text-gold-400" />
-            6:00 AM Reminder
+            Calendar Reminder
           </a>
           <Link
             href="/join"

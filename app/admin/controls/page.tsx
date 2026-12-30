@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, ClipboardList, RefreshCw, Save, ShieldAlert } from "lucide-react";
+import { BellRing, CheckCircle2, ClipboardList, RefreshCw, Save, ShieldAlert } from "lucide-react";
 import type { SiteSettings, ThemeOverride } from "@/lib/site-settings";
 import type { AuditLogEntry } from "@/lib/audit";
 
@@ -10,6 +10,7 @@ export default function AdminControlsPage() {
   const [role, setRole] = useState<"pastor" | "editor">("pastor");
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [saving, setSaving] = useState(false);
+  const [sendingPush, setSendingPush] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
@@ -60,6 +61,24 @@ export default function AdminControlsPage() {
     }
   };
 
+  const handleSendTestPush = async () => {
+    setSendingPush(true);
+    setSavedMsg(null);
+    setErrMsg(null);
+    try {
+      const res = await fetch("/api/push/send-today", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to send push.");
+      setSavedMsg(
+        `Sent today's devotional push notification ("${data.devotional}") to ${data.sent} subscribed device(s).`
+      );
+    } catch (err) {
+      setErrMsg(err instanceof Error ? err.message : "Could not send push.");
+    } finally {
+      setSendingPush(false);
+    }
+  };
+
   if (!settings) {
     return <p className="text-sm text-[var(--text-secondary)]">Loading site controls...</p>;
   }
@@ -79,14 +98,27 @@ export default function AdminControlsPage() {
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-ink-950 px-5 py-2.5 text-xs font-bold text-gold-400 hover:bg-ink-800 dark:bg-gold-500 dark:text-ink-950"
-        >
-          <Save className="h-4 w-4" />
-          {saving ? "Applying..." : "Save & Apply Overrides"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {isPastor && (
+            <button
+              type="button"
+              disabled={sendingPush}
+              onClick={handleSendTestPush}
+              className="inline-flex items-center gap-2 rounded-xl border border-gold-500/50 bg-gold-50 px-4 py-2.5 text-xs font-bold text-gold-900 hover:bg-gold-100 disabled:opacity-60 dark:bg-gold-900/20 dark:text-gold-300"
+            >
+              <BellRing className="h-4 w-4" />
+              {sendingPush ? "Sending..." : "Send Today's Push Now"}
+            </button>
+          )}
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-xl bg-ink-950 px-5 py-2.5 text-xs font-bold text-gold-400 hover:bg-ink-800 dark:bg-gold-500 dark:text-ink-950"
+          >
+            <Save className="h-4 w-4" />
+            {saving ? "Applying..." : "Save & Apply Overrides"}
+          </button>
+        </div>
       </div>
 
       {savedMsg && (

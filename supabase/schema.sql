@@ -187,3 +187,14 @@ create table if not exists public.audit_logs (
 alter table public.audit_logs enable row level security;
 create policy "Authenticated read audit logs" on public.audit_logs for select to authenticated using (true);
 create policy "Authenticated insert audit logs" on public.audit_logs for insert to authenticated with check (true);
+
+-- PWA Web Push Subscriptions (for automatic 6:00 AM daily devotional notifications)
+create table if not exists public.push_subscriptions (
+  endpoint text primary key,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subscriptions enable row level security;
+create policy "Anyone can subscribe for push" on public.push_subscriptions for insert with check (true);
+create policy "Authenticated manage push subscriptions" on public.push_subscriptions for all to authenticated using (true) with check (true);

@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { publishScheduledDueDevotionals } from "@/lib/devotionals";
+import { getTodayDevotional, publishScheduledDueDevotionals } from "@/lib/devotionals";
+import { sendDailyDevotionalPush } from "@/lib/push";
 
 export async function GET(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
@@ -20,9 +21,16 @@ export async function GET(req: Request) {
     }
   }
 
+  // Automatically send 6:00 AM Africa/Lagos morning push notification to all PWA subscribers
+  const today = await getTodayDevotional();
+  const pushResult = today
+    ? await sendDailyDevotionalPush(today)
+    : { sent: 0, removed: 0, configured: false };
+
   return NextResponse.json({
     ok: true,
     publishedCount: publishedSlugs.length,
     publishedSlugs,
+    push: pushResult,
   });
 }

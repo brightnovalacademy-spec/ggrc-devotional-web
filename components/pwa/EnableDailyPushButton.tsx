@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Bell, BellRing, Check } from "lucide-react";
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export function EnableDailyPushButton({
+  variant = "banner",
+}: {
+  variant?: "banner" | "compact";
+}) {
+  const [supported, setSupported] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window) ||
+      !vapidPublicKey
+    ) {
+      return;
+    }
+    setSupported(true);
+
+    navigator.serviceWorker.ready
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => setSubscribed(Boolean(sub)))
+      .catch(() => {});
+  }, [vapidPublicKey]);
+
+  const handleToggle = async () => {
+    if (!supported || !vapidPublicKey) return;
+    setLoading(true);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const existing = await reg.pushManager.getSubscription();
+
+      if (existing) {
+        await fetch("/api/push/subscribe", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: existing.endpoint }),
+        });
+        await existing.unsubscribe();
+        setSubscribed(false);
+      } else {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          setLoading(false);
+          return;
+        }
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) as BufferSource,
+        });
+        const json = sub.toJSON();
+        await fetch("/api/push/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endpoint: sub.endpoint,
+            keys: json.keys,
+          }),
+        });
+        setSubscribed(true);
+      }
+    } catch {
+      // ignore permission/network errors
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!supported) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={handleToggle}
+      disabled={loading}
+      className={
+        variant === "compact"
+          ? `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition ${
+              subscribed
+                ? "border-gold-500 bg-gold-500 text-ink-950"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-gold-500"
+            }`
+          : `inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition ${
+              subscribed
+                ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
+                : "border-gold-500/50 bg-white/10 text-white hover:bg-white/15"
+            }`
+      }
+    >
+      {subscribed ? (
+        <>
+          <Check className="h-3.5 w-3.5" />
+          6 AM Alerts Active
+        </>
+      ) : loading ? (
+        <>
+          <BellRing className="h-3.5 w-3.5 animate-pulse text-gold-400" />
+          Enabling...
+        </>
+      ) : (
+        <>
+          <Bell className="h-3.5 w-3.5 text-gold-400" />
+          Enable 6 AM Push Alerts
+        </>
+      )}
+    </button>
+  );
+}

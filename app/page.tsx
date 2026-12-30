@@ -23,6 +23,7 @@ import { formatDevotionalDate } from "@/lib/date";
 import { ChannelBanner } from "@/components/layout/ChannelBanner";
 import { ShareBar } from "@/components/share/ShareBar";
 import { StreakBadge } from "@/components/reader/StreakBadge";
+import { EnableDailyPushButton } from "@/components/pwa/EnableDailyPushButton";
 import {
   FlyersGallery,
   NotificationsBanner,
@@ -65,6 +66,7 @@ export default async function HomePage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <StreakBadge />
+          <EnableDailyPushButton variant="compact" />
           <Link
             href="/videos"
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:border-gold-500"

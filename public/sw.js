@@ -1,4 +1,4 @@
-const CACHE_NAME = "ggrc-devotional-v1";
+const CACHE_NAME = "ggrc-devotional-v2";
 const CORE_ASSETS = ["/", "/archive", "/join"];
 
 self.addEventListener("install", (event) => {
@@ -25,9 +25,8 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/admin")) return;
+  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) return;
 
-  // Network-first for pages & devotionals (so offline readers still get cached days)
   if (request.mode === "navigate" || request.headers.get("accept")?.includes("text/html")) {
     event.respondWith(
       fetch(request)
@@ -41,7 +40,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets & images
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
@@ -54,6 +52,52 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+// Automatic Morning Daily Devotional Push Notification
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  let data = {
+    title: "GGRC Daily Devotional",
+    body: "Today's devotional is ready. Tap to read & pray.",
+    url: "/",
+    icon: "/api/pwa-icon?size=192",
+    badge: "/api/pwa-icon?size=192",
+  };
+
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch {
+    data.body = event.data.text();
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: data.icon,
+      badge: data.badge,
+      tag: "ggrc-daily-devotional",
+      renotify: true,
+      data: { url: data.url },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "/";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(targetUrl);
     })
   );
 });

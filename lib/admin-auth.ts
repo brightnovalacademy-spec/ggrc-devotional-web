@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { getSupabaseServerClient, isSupabaseServerConfigured } from "@/lib/supabase/server";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const ADMIN_COOKIE_NAME = "ggrc_admin_session";
 export type AdminRole = "pastor" | "editor";
@@ -11,20 +12,28 @@ function parseList(raw?: string): string[] {
     .filter(Boolean);
 }
 
-export function getRoleForEmail(email?: string | null): AdminRole | null {
+export async function getRoleForEmailAsync(email?: string | null): Promise<AdminRole | null> {
   if (!email) return null;
   const clean = email.trim().toLowerCase();
-  const pastors = parseList(process.env.ADMIN_PASTOR_EMAILS || process.env.ADMIN_ALLOWED_EMAILS);
-  const editors = parseList(process.env.ADMIN_EDITOR_EMAILS);
+  const settings = await getSiteSettings().catch(() => null);
+
+  const pastors = Array.from(
+    new Set([
+      ...parseList(process.env.ADMIN_PASTOR_EMAILS || process.env.ADMIN_ALLOWED_EMAILS),
+      ...parseList(settings?.pastorEmails),
+    ])
+  );
+  const editors = Array.from(
+    new Set([
+      ...parseList(process.env.ADMIN_EDITOR_EMAILS),
+      ...parseList(settings?.editorEmails),
+    ])
+  );
 
   if (pastors.length === 0 && editors.length === 0) return "pastor";
   if (pastors.includes(clean)) return "pastor";
   if (editors.includes(clean)) return "editor";
   return null;
-}
-
-export function isEmailAllowed(email?: string | null): boolean {
-  return getRoleForEmail(email) !== null;
 }
 
 export async function getAdminSession(): Promise<{
@@ -49,7 +58,7 @@ export async function getAdminSession(): Promise<{
     const supabase = getSupabaseServerClient(true);
     if (supabase) {
       const { data, error } = await supabase.auth.getUser(token);
-      const role = getRoleForEmail(data.user?.email);
+      const role = await getRoleForEmailAsync(data.user?.email);
       if (!error && data.user && role) {
         return {
           authenticated: true,

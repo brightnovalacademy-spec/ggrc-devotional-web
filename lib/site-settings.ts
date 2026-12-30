@@ -32,6 +32,8 @@ export interface SiteSettings {
   maintenanceMessage: string;
   enableAudioTts: boolean;
   enableSlideCarousel: boolean;
+  pastorEmails: string;
+  editorEmails: string;
   titheAccount: BankAccountInfo;
   offeringAccount: BankAccountInfo;
   socialLinks: SocialLinksConfig;
@@ -48,6 +50,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     "We are preparing today's devotional and sanctuary updates. Please check back shortly.",
   enableAudioTts: true,
   enableSlideCarousel: true,
+  pastorEmails: "pastor@ggrcglobal.org",
+  editorEmails: "admin@ggrcglobal.org",
   titheAccount: {
     accountName: "The Grace Generation Revival Center",
     bankName: "Moniepoint MFB",

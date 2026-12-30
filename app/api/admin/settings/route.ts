@@ -28,7 +28,9 @@ export async function PUT(req: Request) {
       body.titheAccount !== undefined ||
       body.offeringAccount !== undefined ||
       body.unlockAllSermons !== undefined ||
-      body.maintenanceMode !== undefined;
+      body.maintenanceMode !== undefined ||
+      body.pastorEmails !== undefined ||
+      body.editorEmails !== undefined;
     if (triesSensitive) {
       return NextResponse.json(
         { error: "Only Lead Pastor can modify Bank Accounts, Sermon Lock Override, or Maintenance Mode." },

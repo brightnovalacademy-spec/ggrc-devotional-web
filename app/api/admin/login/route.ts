@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ADMIN_COOKIE_NAME, getRoleForEmail } from "@/lib/admin-auth";
+import { ADMIN_COOKIE_NAME, getRoleForEmailAsync } from "@/lib/admin-auth";
 import { getSupabaseServerClient, isSupabaseServerConfigured } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     if (error || !data.user) {
       return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
     }
-    const role = getRoleForEmail(data.user.email);
+    const role = await getRoleForEmailAsync(data.user.email);
     if (!role) {
       return NextResponse.json(
         { error: "This email is not authorized for GGRC Admin access." },

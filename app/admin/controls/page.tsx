@@ -185,6 +185,35 @@ export default function AdminControlsPage() {
             className="h-5 w-5 accent-gold-500 disabled:opacity-40"
           />
         </label>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+              Lead Pastor Emails (comma-separated) {!isPastor && "· Lead Pastor Only"}
+            </label>
+            <input
+              type="text"
+              disabled={!isPastor}
+              value={settings.pastorEmails}
+              onChange={(e) => setSettings({ ...settings, pastorEmails: e.target.value })}
+              placeholder="pastor@ggrcglobal.org"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs disabled:opacity-60"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+              Media Editor Emails (comma-separated) {!isPastor && "· Lead Pastor Only"}
+            </label>
+            <input
+              type="text"
+              disabled={!isPastor}
+              value={settings.editorEmails}
+              onChange={(e) => setSettings({ ...settings, editorEmails: e.target.value })}
+              placeholder="admin@ggrcglobal.org"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs disabled:opacity-60"
+            />
+          </div>
+        </div>
       </section>
 
       {/* 3. Give / Bank Accounts (Lead Pastor Only) */}

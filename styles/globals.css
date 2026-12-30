@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-page: #FFFFFF;
+    --bg-surface: #FAF8F3;
+    --bg-card: #FFFFFF;
+    --text-primary: #0A0A0A;
+    --text-secondary: #4F4F4F;
+    --border-subtle: #E7E2D6;
+    --accent-gold: #D4AF37;
+    --accent-gold-dark: #B38B22;
+  }
+
+  .dark {
+    --bg-page: #0A0A0A;
+    --bg-surface: #141414;
+    --bg-card: #181818;
+    --text-primary: #F7F5F0;
+    --text-secondary: #B0AEA8;
+    --border-subtle: #2A2720;
+    --accent-gold: #E1B236;
+    --accent-gold-dark: #D4AF37;
+  }
+
+  /* Christmas Theme (Dec 24 – Dec 28) */
+  .theme-christmas {
+    --bg-surface: #F3F8F4;
+    --border-subtle: #C9DEC9;
+    --accent-gold: #B91C1C;
+  }
+  .dark.theme-christmas {
+    --bg-page: #07130D;
+    --bg-surface: #0D1F16;
+    --bg-card: #11271C;
+    --border-subtle: #1E3E2D;
+    --accent-gold: #E5B84B;
+  }
+
+  /* New Year Theme (Dec 31 – Jan 5) */
+  .theme-new-year {
+    --bg-surface: #FEFBF0;
+    --border-subtle: #E8D9A8;
+  }
+  .dark.theme-new-year {
+    --bg-page: #07080F;
+    --bg-surface: #0F1222;
+    --bg-card: #14182B;
+    --border-subtle: #2B304D;
+    --accent-gold: #F2D06B;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+}
+
+@layer utilities {
+  .reading-prose {
+    @apply font-serif leading-[1.8] tracking-[-0.005em];
+  }
+
+  .gold-gradient {
+    background: linear-gradient(135deg, #D4AF37 0%, #F2DC96 50%, #B38B22 100%);
+  }
+
+  .gold-border-glow {
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.28), 0 8px 30px -12px rgba(212, 175, 55, 0.18);
+  }
+
+  .reveal-hidden {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+
+  .reveal-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-hidden,
+    .reveal-visible {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}

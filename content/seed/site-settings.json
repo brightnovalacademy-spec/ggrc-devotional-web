@@ -1,0 +1,59 @@
+{
+  "unlockAllSermons": true,
+  "pinnedTodaySlug": "",
+  "themeOverride": "auto",
+  "maintenanceMode": false,
+  "maintenanceMessage": "We are preparing today's devotional and sanctuary updates. Please check back shortly.",
+  "enableAudioTts": true,
+  "enableSlideCarousel": true,
+  "titheAccount": {
+    "accountName": "The Grace Generation Revival Center",
+    "bankName": "Moniepoint MFB",
+    "accountNumber": "5324718094"
+  },
+  "offeringAccount": {
+    "accountName": "The Grace Generation Revival Center",
+    "bankName": "Moniepoint MFB",
+    "accountNumber": "2006433490"
+  },
+  "socialLinks": {
+    "facebook": "https://web.facebook.com/GGRCGLOBAL",
+    "youtube": "https://www.youtube.com/@GGRCGLOBAL",
+    "instagram": "https://www.instagram.com/ggrcglobal/",
+    "tiktok": "https://www.tiktok.com/@thegracegeneration",
+    "whatsappChannel": "https://whatsapp.com/channel/your-channel-id"
+  },
+  "serviceTimes": [
+    {
+      "name": "Early Morning Devotion (ASK)",
+      "schedule": "Daily · 6:00 AM",
+      "location": "Online on Mixlr"
+    },
+    {
+      "name": "Bible Study",
+      "schedule": "Every Tuesday · 7:30 PM",
+      "location": "Online on Mixlr"
+    },
+    {
+      "name": "Hour of Grace",
+      "schedule": "Every Wednesday · 9:00 AM",
+      "location": "Church Sanctuary"
+    },
+    {
+      "name": "Sunday Worship Service",
+      "schedule": "Every Sunday · 8:00 AM",
+      "location": "Church Sanctuary"
+    },
+    {
+      "name": "Thanksgiving Service",
+      "schedule": "First Sunday · 8:00 AM",
+      "location": "Church Sanctuary"
+    },
+    {
+      "name": "Monthly Vigil",
+      "schedule": "Last Friday · 11:00 PM",
+      "location": "Church Sanctuary"
+    }
+  ],
+  "updatedAt": "2026-12-16T07:54:50.864Z"
+}

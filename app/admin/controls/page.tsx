@@ -333,6 +333,18 @@ export default function AdminControlsPage() {
             placeholder="TikTok URL"
             className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs"
           />
+          <input
+            type="url"
+            value={settings.socialLinks.whatsappChannel}
+            onChange={(e) =>
+              setSettings({
+                ...settings,
+                socialLinks: { ...settings.socialLinks, whatsappChannel: e.target.value },
+              })
+            }
+            placeholder="WhatsApp Channel URL (e.g. https://whatsapp.com/channel/...)"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2 text-xs sm:col-span-2"
+          />
         </div>
 
         <div className="space-y-2 pt-2">

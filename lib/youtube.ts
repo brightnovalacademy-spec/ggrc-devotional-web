@@ -53,6 +53,7 @@ export async function fetchYouTubeLiveStatus(
       `https://www.youtube.com/channel/${encodeURIComponent(targetId)}/live`,
       {
         next: { revalidate: 60 },
+        signal: AbortSignal.timeout(1800),
         headers: {
           "User-Agent": "Mozilla/5.0 (compatible; GGRC-Bot/1.0)",
         },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 
 /**
  * Lightweight GPU-accelerated parallax background layer (zero external animation libs).
@@ -66,35 +66,10 @@ export function ScrollReveal({
   delayMs?: number;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div
-      ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`${visible ? "reveal-visible" : "reveal-hidden"} ${className}`}
+      style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
+      className={`reveal-visible ${className}`}
     >
       {children}
     </div>

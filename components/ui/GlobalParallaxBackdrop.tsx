@@ -74,15 +74,19 @@ export function GlobalParallaxBackdrop() {
         className="absolute inset-0 will-change-transform"
         style={{ transform: "translate3d(0, 0, 0) scale(1.12)" }}
       >
-        {images.map((src, idx) => (
-          <div
-            key={src}
-            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[1800ms] ease-in-out ${
-              idx === activeIndex ? "opacity-100" : "opacity-0"
-            }`}
-            style={{ backgroundImage: `url('${src}')` }}
-          />
-        ))}
+        {images.map((src, idx) => {
+          const nextIdx = (activeIndex + 1) % images.length;
+          if (idx !== activeIndex && idx !== nextIdx) return null;
+          return (
+            <div
+              key={src}
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[1800ms] ease-in-out ${
+                idx === activeIndex ? "opacity-100" : "opacity-0"
+              }`}
+              style={{ backgroundImage: `url('${src}')` }}
+            />
+          );
+        })}
       </div>
 
       {/* Mode-aware veil so light images stay luminous & dark images stay rich and readable */}

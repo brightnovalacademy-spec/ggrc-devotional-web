@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Announcement, AnnouncementKind } from "@/lib/announcements";
+import { SendPushTriggerCard } from "@/components/admin/SendPushTriggerCard";
 
 export default function AdminAnnouncementsPage() {
   const [items, setItems] = useState<Announcement[]>([]);
@@ -149,6 +150,8 @@ export default function AdminAnnouncementsPage() {
           Push, edit, hide, or delete clickable notifications and shareable church flyers.
         </p>
       </div>
+
+      <SendPushTriggerCard />
 
       <form
         onSubmit={handleSubmit}

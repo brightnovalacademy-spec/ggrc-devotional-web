@@ -3,6 +3,7 @@ import { Edit3, ExternalLink, Plus, Upload } from "lucide-react";
 import { listAllDevotionals } from "@/lib/devotionals";
 import { formatDevotionalDate } from "@/lib/date";
 import { CopyWhatsAppPostButton } from "@/components/admin/CopyWhatsAppPostButton";
+import { SendPushTriggerCard } from "@/components/admin/SendPushTriggerCard";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,8 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      <SendPushTriggerCard />
 
       <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
         <div className="divide-y divide-[var(--border-subtle)]">

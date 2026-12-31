@@ -24,6 +24,8 @@ export default function AdminAnnouncementsPage() {
   const [linkUrl, setLinkUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [active, setActive] = useState(true);
+  const [sendPushNow, setSendPushNow] = useState(true);
+  const [pushingId, setPushingId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -48,6 +50,7 @@ export default function AdminAnnouncementsPage() {
     setLinkUrl("");
     setImageUrl("");
     setActive(true);
+    setSendPushNow(true);
   };
 
   const handleEdit = (item: Announcement) => {
@@ -58,9 +61,46 @@ export default function AdminAnnouncementsPage() {
     setLinkUrl(item.linkUrl || "");
     setImageUrl(item.imageUrl || "");
     setActive(item.active);
+    setSendPushNow(false);
     setStatusMsg(null);
     setError(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handlePushExisting = async (item: Announcement) => {
+    setPushingId(item.id);
+    setError(null);
+    setStatusMsg(null);
+    try {
+      const res = await fetch("/api/push/send-custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: item.title,
+          message: item.message,
+          imageUrl: item.imageUrl,
+          linkUrl: item.linkUrl,
+          tag: `ggrc-announcement-${item.id}`,
+        }),
+      });
+      const text = await res.text();
+      let data: { ok?: boolean; sent?: number; configured?: boolean; error?: string } = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error(text || `Push failed (${res.status}).`);
+      }
+      if (!res.ok) throw new Error(data.error || "Could not send push alert.");
+      setStatusMsg(
+        data.configured === false
+          ? "VAPID push keys are not configured on the server."
+          : `Pushed "${item.title}" to ${data.sent ?? 0} subscribed device(s).`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send push alert.");
+    } finally {
+      setPushingId(null);
+    }
   };
 
   const handleToggleActive = async (item: Announcement) => {
@@ -113,12 +153,40 @@ export default function AdminAnnouncementsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to publish.");
 
+      let pushSuffix = "";
+      if (sendPushNow) {
+        try {
+          const pushRes = await fetch("/api/push/send-custom", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title,
+              message,
+              imageUrl,
+              linkUrl,
+              tag: data.item?.id ? `ggrc-announcement-${data.item.id}` : undefined,
+            }),
+          });
+          const pushText = await pushRes.text();
+          const pushData = pushText
+            ? (JSON.parse(pushText) as { sent?: number; configured?: boolean; error?: string })
+            : {};
+          if (pushRes.ok && pushData.configured !== false) {
+            pushSuffix = ` Live push sent to ${pushData.sent ?? 0} subscribed device(s).`;
+          } else {
+            pushSuffix = ` (Saved, but push alert failed: ${pushData.error || "VAPID not configured"}).`;
+          }
+        } catch {
+          pushSuffix = " (Saved, but live push alert could not be sent).";
+        }
+      }
+
       setStatusMsg(
-        editingId
+        (editingId
           ? "Updated successfully!"
           : kind === "notification"
-            ? "Notification pushed to users!"
-            : "Flyer pushed to users for sharing!"
+            ? "Notification pushed to website!"
+            : "Flyer published for sharing!") + pushSuffix
       );
       resetForm();
       await load();
@@ -266,6 +334,18 @@ export default function AdminAnnouncementsPage() {
           )}
         </div>
 
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-gold-500/30 bg-gold-500/10 px-4 py-3 text-xs font-semibold text-[var(--text-primary)]">
+          <input
+            type="checkbox"
+            checked={sendPushNow}
+            onChange={(e) => setSendPushNow(e.target.checked)}
+            className="h-4 w-4 accent-[#D4AF37]"
+          />
+          <span>
+            Also send live FCM/PWA push notification with flyer image &amp; link to all subscribed devices immediately
+          </span>
+        </label>
+
         {statusMsg && (
           <p className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-600">
             {statusMsg}
@@ -343,6 +423,16 @@ export default function AdminAnnouncementsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => handlePushExisting(item)}
+                    disabled={pushingId === item.id}
+                    className="inline-flex items-center gap-1 rounded-lg bg-ink-950 px-3 py-1.5 text-xs font-bold text-gold-400 hover:bg-ink-800 disabled:opacity-60 dark:bg-gold-500 dark:text-ink-950"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {pushingId === item.id ? "Pushing..." : "Push Alert"}
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => handleEdit(item)}

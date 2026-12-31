@@ -108,9 +108,13 @@ export async function listPushSubscriptions(): Promise<StoredPushSubscription[]>
   }
 }
 
-export async function sendDailyDevotionalPush(
-  devotional: Devotional
-): Promise<{ sent: number; removed: number; configured: boolean }> {
+export async function sendCustomPushNotification(input: {
+  title: string;
+  body?: string;
+  url?: string;
+  imageUrl?: string;
+  tag?: string;
+}): Promise<{ sent: number; removed: number; configured: boolean }> {
   if (!configureVapid()) {
     return { sent: 0, removed: 0, configured: false };
   }
@@ -120,12 +124,15 @@ export async function sendDailyDevotionalPush(
     return { sent: 0, removed: 0, configured: true };
   }
 
+  const targetUrl = input.url?.trim() || "/";
   const payload = JSON.stringify({
-    title: `Day ${devotional.dayNumber}: ${devotional.title}`,
-    body: `${devotional.leadScriptureRef} (KJV) — Tap to read today's GGRC devotional & pray.`,
-    url: `/devotional/${devotional.slug}?src=push`,
+    title: input.title.trim(),
+    body: input.body?.trim() || "Tap to view details from GGRC.",
+    url: targetUrl,
+    image: input.imageUrl?.trim() || undefined,
     icon: "/api/pwa-icon?size=192",
     badge: "/api/pwa-icon?size=192",
+    tag: input.tag || `ggrc-announcement-${Date.now()}`,
   });
 
   let sent = 0;
@@ -153,4 +160,16 @@ export async function sendDailyDevotionalPush(
   );
 
   return { sent, removed, configured: true };
+}
+
+export async function sendDailyDevotionalPush(
+  devotional: Devotional
+): Promise<{ sent: number; removed: number; configured: boolean }> {
+  return sendCustomPushNotification({
+    title: `Day ${devotional.dayNumber}: ${devotional.title}`,
+    body: `${devotional.leadScriptureRef} (KJV) — Tap to read today's GGRC devotional & pray.`,
+    url: `/devotional/${devotional.slug}?src=push`,
+    imageUrl: devotional.coverImage || undefined,
+    tag: "ggrc-daily-devotional",
+  });
 }

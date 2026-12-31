@@ -1,4 +1,4 @@
-const CACHE_NAME = "ggrc-devotional-v2";
+const CACHE_NAME = "ggrc-devotional-v3";
 const CORE_ASSETS = ["/", "/archive", "/join"];
 
 self.addEventListener("install", (event) => {
@@ -56,7 +56,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Automatic Morning Daily Devotional Push Notification
+// Automatic Morning Daily Devotional & Custom Flyer Push Notification
 self.addEventListener("push", (event) => {
   if (!event.data) return;
   let data = {
@@ -65,6 +65,8 @@ self.addEventListener("push", (event) => {
     url: "/",
     icon: "/api/pwa-icon?size=192",
     badge: "/api/pwa-icon?size=192",
+    image: undefined,
+    tag: "ggrc-daily-devotional",
   };
 
   try {
@@ -73,16 +75,20 @@ self.addEventListener("push", (event) => {
     data.body = event.data.text();
   }
 
-  event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: data.icon,
-      badge: data.badge,
-      tag: "ggrc-daily-devotional",
-      renotify: true,
-      data: { url: data.url },
-    })
-  );
+  const options = {
+    body: data.body,
+    icon: data.icon,
+    badge: data.badge,
+    tag: data.tag || "ggrc-daily-devotional",
+    renotify: true,
+    data: { url: data.url || "/" },
+  };
+
+  if (data.image) {
+    options.image = data.image;
+  }
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
 self.addEventListener("notificationclick", (event) => {
@@ -90,14 +96,26 @@ self.addEventListener("notificationclick", (event) => {
   const targetUrl = event.notification.data?.url || "/";
 
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    (async () => {
+      let resolved;
+      try {
+        resolved = new URL(targetUrl, self.location.origin);
+      } catch {
+        resolved = new URL("/", self.location.origin);
+      }
+
+      if (resolved.origin !== self.location.origin) {
+        return self.clients.openWindow(resolved.href);
+      }
+
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of clients) {
         if ("focus" in client) {
-          client.navigate(targetUrl);
+          client.navigate(resolved.href);
           return client.focus();
         }
       }
-      return self.clients.openWindow(targetUrl);
-    })
+      return self.clients.openWindow(resolved.href);
+    })()
   );
 });

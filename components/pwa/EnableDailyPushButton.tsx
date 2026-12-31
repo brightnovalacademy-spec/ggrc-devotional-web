@@ -24,7 +24,7 @@ export function EnableDailyPushButton({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
 
   useEffect(() => {
     if (
@@ -66,10 +66,23 @@ export function EnableDailyPushButton({
           setLoading(false);
           return;
         }
-        const sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) as BufferSource,
-        });
+        const applicationServerKey = urlBase64ToUint8Array(vapidPublicKey) as BufferSource;
+        let sub: PushSubscription;
+        try {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey,
+          });
+        } catch {
+          // Retry once after refreshing the service worker registration
+          await reg.update().catch(() => {});
+          const stale = await reg.pushManager.getSubscription().catch(() => null);
+          if (stale) await stale.unsubscribe().catch(() => {});
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey,
+          });
+        }
         const json = sub.toJSON();
         const res = await fetch("/api/push/subscribe", {
           method: "POST",
@@ -96,7 +109,14 @@ export function EnableDailyPushButton({
         setSubscribed(true);
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Could not update alerts.");
+      const raw = err instanceof Error ? err.message : "Could not update alerts.";
+      if (/push service error/i.test(raw)) {
+        setErrorMsg(
+          "Your browser's push service rejected registration. Try opening ggrcglobal.org in Chrome (not Brave/in-app browser), disable VPN/ad-blockers, or switch networks (Wi-Fi/mobile data) and tap again."
+        );
+      } else {
+        setErrorMsg(raw);
+      }
     } finally {
       setLoading(false);
     }

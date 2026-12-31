@@ -36,6 +36,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GB",
     siteName: "Grace Generation Revival Centre (GGRC)",
+    title: "Grace Generation Revival Centre — Daily Devotional",
+    description:
+      "Daily biblical teaching, anchor scripture (KJV), reflection, and prayer from Pastor Oyekunle Julius Oyewale at Grace Generation Revival Centre.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Grace Generation Revival Centre — Daily Devotional",
+    description:
+      "Daily biblical teaching, anchor scripture (KJV), reflection, and prayer from Pastor Oyekunle Julius Oyewale.",
   },
   appleWebApp: {
     capable: true,

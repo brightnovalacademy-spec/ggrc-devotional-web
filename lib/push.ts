@@ -1,8 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import webpush from "web-push";
+import * as webpushModule from "web-push";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { Devotional } from "@/types/devotional";
+
+const webpush =
+  (webpushModule as unknown as { default?: typeof webpushModule }).default ?? webpushModule;
 
 export interface StoredPushSubscription {
   endpoint: string;
@@ -27,7 +30,7 @@ function configureVapid(): boolean {
 export async function savePushSubscription(sub: {
   endpoint: string;
   keys: { p256dh: string; auth: string };
-}): Promise<void> {
+}): Promise<{ ok: boolean; error?: string }> {
   const supabase = getSupabaseServerClient(true);
   if (supabase) {
     const { error } = await supabase.from("push_subscriptions").upsert(
@@ -39,23 +42,34 @@ export async function savePushSubscription(sub: {
       },
       { onConflict: "endpoint" }
     );
-    if (!error) return;
+    if (!error) return { ok: true };
+    if (process.env.VERCEL) {
+      return { ok: false, error: error.message };
+    }
   }
 
-  let list: StoredPushSubscription[] = [];
   try {
-    list = JSON.parse(await fs.readFile(LOCAL_PATH, "utf-8"));
-  } catch {
-    list = [];
+    let list: StoredPushSubscription[] = [];
+    try {
+      list = JSON.parse(await fs.readFile(LOCAL_PATH, "utf-8"));
+    } catch {
+      list = [];
+    }
+    const filtered = list.filter((s) => s.endpoint !== sub.endpoint);
+    filtered.push({
+      endpoint: sub.endpoint,
+      keys: sub.keys,
+      createdAt: new Date().toISOString(),
+    });
+    await fs.mkdir(path.dirname(LOCAL_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_PATH, JSON.stringify(filtered, null, 2), "utf-8");
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Could not save push subscription.",
+    };
   }
-  const filtered = list.filter((s) => s.endpoint !== sub.endpoint);
-  filtered.push({
-    endpoint: sub.endpoint,
-    keys: sub.keys,
-    createdAt: new Date().toISOString(),
-  });
-  await fs.mkdir(path.dirname(LOCAL_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_PATH, JSON.stringify(filtered, null, 2), "utf-8");
 }
 
 export async function removePushSubscription(endpoint: string): Promise<void> {

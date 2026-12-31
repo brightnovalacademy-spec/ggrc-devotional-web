@@ -22,6 +22,7 @@ export function EnableDailyPushButton({
   const [supported, setSupported] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
@@ -45,6 +46,7 @@ export function EnableDailyPushButton({
   const handleToggle = async () => {
     if (!supported || !vapidPublicKey) return;
     setLoading(true);
+    setErrorMsg(null);
     try {
       const reg = await navigator.serviceWorker.ready;
       const existing = await reg.pushManager.getSubscription();
@@ -60,6 +62,7 @@ export function EnableDailyPushButton({
       } else {
         const perm = await Notification.requestPermission();
         if (perm !== "granted") {
+          setErrorMsg("Allow notifications in your browser settings to receive 6 AM alerts.");
           setLoading(false);
           return;
         }
@@ -68,7 +71,7 @@ export function EnableDailyPushButton({
           applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) as BufferSource,
         });
         const json = sub.toJSON();
-        await fetch("/api/push/subscribe", {
+        const res = await fetch("/api/push/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -76,10 +79,24 @@ export function EnableDailyPushButton({
             keys: json.keys,
           }),
         });
+        if (!res.ok) {
+          const text = await res.text();
+          let msg = "Could not save alert subscription.";
+          try {
+            const parsed = JSON.parse(text) as { error?: string };
+            if (parsed.error) msg = parsed.error;
+          } catch {
+            // keep default
+          }
+          await sub.unsubscribe().catch(() => {});
+          setErrorMsg(msg);
+          setSubscribed(false);
+          return;
+        }
         setSubscribed(true);
       }
-    } catch {
-      // ignore permission/network errors
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not update alerts.");
     } finally {
       setLoading(false);
     }
@@ -88,40 +105,45 @@ export function EnableDailyPushButton({
   if (!supported) return null;
 
   return (
-    <button
-      type="button"
-      onClick={handleToggle}
-      disabled={loading}
-      className={
-        variant === "compact"
-          ? `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition ${
-              subscribed
-                ? "border-gold-500 bg-gold-500 text-ink-950"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-gold-500"
-            }`
-          : `inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition ${
-              subscribed
-                ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
-                : "border-gold-500/50 bg-white/10 text-white hover:bg-white/15"
-            }`
-      }
-    >
-      {subscribed ? (
-        <>
-          <Check className="h-3.5 w-3.5" />
-          6 AM Alerts Active
-        </>
-      ) : loading ? (
-        <>
-          <BellRing className="h-3.5 w-3.5 animate-pulse text-gold-400" />
-          Enabling...
-        </>
-      ) : (
-        <>
-          <Bell className="h-3.5 w-3.5 text-gold-400" />
-          Enable 6 AM Push Alerts
-        </>
+    <div className={variant === "compact" ? "inline-flex flex-col items-end gap-1" : "inline-flex flex-col gap-1.5"}>
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={loading}
+        className={
+          variant === "compact"
+            ? `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition ${
+                subscribed
+                  ? "border-gold-500 bg-gold-500 text-ink-950"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-gold-500"
+              }`
+            : `inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition ${
+                subscribed
+                  ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
+                  : "border-gold-500/50 bg-white/10 text-white hover:bg-white/15"
+              }`
+        }
+      >
+        {subscribed ? (
+          <>
+            <Check className="h-3.5 w-3.5" />
+            6 AM Alerts Active
+          </>
+        ) : loading ? (
+          <>
+            <BellRing className="h-3.5 w-3.5 animate-pulse text-gold-400" />
+            Enabling...
+          </>
+        ) : (
+          <>
+            <Bell className="h-3.5 w-3.5 text-gold-400" />
+            Enable 6 AM Push Alerts
+          </>
+        )}
+      </button>
+      {errorMsg && (
+        <p className="max-w-xs text-[11px] font-medium text-rose-300">{errorMsg}</p>
       )}
-    </button>
+    </div>
   );
 }

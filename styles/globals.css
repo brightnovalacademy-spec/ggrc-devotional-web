@@ -66,6 +66,79 @@
   }
 }
 
+/* Smooth GPU-only keyframes for homepage craft */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.13) translate3d(-1%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes orbFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-16px, 20px, 0) scale(1.06);
+    opacity: 0.6;
+  }
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes gentleBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
 @layer utilities {
   .reading-prose {
     @apply font-serif leading-[1.8] tracking-[-0.005em];
@@ -79,8 +152,119 @@
     background: linear-gradient(135deg, #071234 0%, #0D2054 55%, #153484 100%);
   }
 
+  .gold-text-shimmer {
+    background: linear-gradient(90deg, #F2DC96 0%, #D4AF37 45%, #FFFFFF 60%, #D4AF37 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   .gold-border-glow {
-    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 16px 40px -14px rgba(13, 32, 84, 0.38);
+    box-shadow:
+      0 0 0 1px rgba(212, 175, 55, 0.35),
+      0 22px 60px -20px rgba(7, 18, 52, 0.55),
+      0 0 80px -30px rgba(212, 175, 55, 0.25);
+  }
+
+  .animate-hero-rise {
+    animation: heroRise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-hero-rise-1 {
+    animation: heroRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+
+  .animate-hero-rise-2 {
+    animation: heroRise 760ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+  }
+
+  .animate-hero-rise-3 {
+    animation: heroRise 800ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  }
+
+  .animate-ken-burns {
+    animation: kenBurnsSlow 22s ease-in-out infinite;
+  }
+
+  .animate-orb {
+    animation: orbFloat 11s ease-in-out infinite;
+  }
+
+  .animate-orb-alt {
+    animation: orbFloatAlt 14s ease-in-out infinite;
+  }
+
+  .animate-bob {
+    animation: gentleBob 2.6s ease-in-out infinite;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 34s linear infinite;
+    will-change: transform;
+  }
+
+  .marquee-wrap:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .btn-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  .btn-shimmer:hover::after {
+    animation: shimmerSweep 750ms ease-out;
+  }
+
+  .spotlight-card {
+    position: relative;
+    overflow: hidden;
+    --mx: 50%;
+    --my: 50%;
+  }
+
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(212, 175, 55, 0.16),
+      transparent 60%
+    );
+    transition: opacity 280ms ease;
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+
+  .spotlight-card-dark::before {
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(242, 220, 150, 0.22),
+      transparent 60%
+    );
   }
 
   .reveal-hidden {
@@ -96,6 +280,19 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .animate-hero-rise,
+    .animate-hero-rise-1,
+    .animate-hero-rise-2,
+    .animate-hero-rise-3,
+    .animate-ken-burns,
+    .animate-orb,
+    .animate-orb-alt,
+    .animate-bob,
+    .marquee-track {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
     .reveal-hidden,
     .reveal-visible {
       opacity: 1;

@@ -181,10 +181,10 @@ function DevotionalPageContent({ devotional }: { devotional: Devotional }) {
         </View>
       )}
 
-      {devotional.sections.map((sec) => (
+      {(devotional.sections || []).map((sec) => (
         <View key={sec.id}>
           <Text style={styles.sectionHeading}>{sec.heading}</Text>
-          {sec.body
+          {(sec.body || "")
             .replace(/\*([^*]+)\*/g, "$1")
             .split(/\n\s*\n/)
             .filter(Boolean)
@@ -196,10 +196,10 @@ function DevotionalPageContent({ devotional }: { devotional: Devotional }) {
         </View>
       ))}
 
-      {devotional.appliedQuestions.length > 0 && (
+      {(devotional.appliedQuestions || []).length > 0 && (
         <View>
           <Text style={styles.sectionHeading}>Practical Application</Text>
-          {devotional.appliedQuestions.map((q, i) => (
+          {(devotional.appliedQuestions || []).map((q, i) => (
             <Text key={i} style={styles.bullet}>
               {i + 1}. {q}
             </Text>

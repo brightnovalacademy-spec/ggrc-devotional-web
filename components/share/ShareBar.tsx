@@ -79,6 +79,7 @@ export function ShareBar({ devotional }: { devotional: Devotional }) {
 
       <a
         href={`/api/pdf/${devotional.slug}`}
+        download={`${devotional.slug}.pdf`}
         onClick={() => trackEvent("pdf_download", { slug: devotional.slug })}
         className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold-500/40 bg-gold-50 px-3.5 py-2.5 text-sm font-semibold text-gold-800 transition hover:bg-gold-100 dark:bg-gold-900/20 dark:text-gold-300 dark:hover:bg-gold-900/40"
       >

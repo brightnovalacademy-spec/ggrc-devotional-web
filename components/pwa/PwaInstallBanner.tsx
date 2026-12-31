@@ -18,9 +18,12 @@ export function PwaInstallBanner() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // Register Service Worker for offline devotional reading
+    // Register Service Worker for offline devotional reading & push notifications
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
     }
 
     // Already running as installed app

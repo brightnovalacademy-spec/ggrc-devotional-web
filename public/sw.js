@@ -1,4 +1,4 @@
-const CACHE_NAME = "ggrc-devotional-v3";
+const CACHE_NAME = "ggrc-devotional-v4";
 const CORE_ASSETS = ["/", "/archive", "/join"];
 
 self.addEventListener("install", (event) => {
@@ -75,17 +75,27 @@ self.addEventListener("push", (event) => {
     data.body = event.data.text();
   }
 
+  const resolveAsset = (val) => {
+    if (!val || typeof val !== "string") return undefined;
+    try {
+      return new URL(val, self.location.origin).href;
+    } catch {
+      return undefined;
+    }
+  };
+
   const options = {
     body: data.body,
-    icon: data.icon,
-    badge: data.badge,
+    icon: resolveAsset(data.icon) || resolveAsset("/api/pwa-icon?size=192"),
+    badge: resolveAsset(data.badge) || resolveAsset("/api/pwa-icon?size=192"),
     tag: data.tag || "ggrc-daily-devotional",
     renotify: true,
     data: { url: data.url || "/" },
   };
 
-  if (data.image) {
-    options.image = data.image;
+  const imageUrl = resolveAsset(data.image);
+  if (imageUrl) {
+    options.image = imageUrl;
   }
 
   event.waitUntil(self.registration.showNotification(data.title, options));

@@ -108,6 +108,16 @@ export async function listPushSubscriptions(): Promise<StoredPushSubscription[]>
   }
 }
 
+function toAbsoluteUrl(value?: string): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.ggrcglobal.org")
+    .trim()
+    .replace(/\/+$/, "");
+  return `${base}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
+}
+
 export async function sendCustomPushNotification(input: {
   title: string;
   body?: string;
@@ -125,13 +135,15 @@ export async function sendCustomPushNotification(input: {
   }
 
   const targetUrl = input.url?.trim() || "/";
+  const absoluteImage = toAbsoluteUrl(input.imageUrl);
+  const absoluteIcon = toAbsoluteUrl("/api/pwa-icon?size=192") || "https://www.ggrcglobal.org/api/pwa-icon?size=192";
   const payload = JSON.stringify({
     title: input.title.trim(),
     body: input.body?.trim() || "Tap to view details from GGRC.",
     url: targetUrl,
-    image: input.imageUrl?.trim() || undefined,
-    icon: "/api/pwa-icon?size=192",
-    badge: "/api/pwa-icon?size=192",
+    image: absoluteImage,
+    icon: absoluteIcon,
+    badge: absoluteIcon,
     tag: input.tag || `ggrc-announcement-${Date.now()}`,
   });
 

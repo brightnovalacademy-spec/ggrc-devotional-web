@@ -37,15 +37,19 @@ export async function logAdminAction(
     if (!error) return;
   }
 
-  let existing: AuditLogEntry[] = [];
   try {
-    existing = JSON.parse(await fs.readFile(LOCAL_PATH, "utf-8"));
+    let existing: AuditLogEntry[] = [];
+    try {
+      existing = JSON.parse(await fs.readFile(LOCAL_PATH, "utf-8"));
+    } catch {
+      existing = [];
+    }
+    existing.unshift(entry);
+    await fs.mkdir(path.dirname(LOCAL_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_PATH, JSON.stringify(existing.slice(0, 150), null, 2), "utf-8");
   } catch {
-    existing = [];
+    // Ignore read-only filesystem errors on serverless deployments when Supabase table is missing
   }
-  existing.unshift(entry);
-  await fs.mkdir(path.dirname(LOCAL_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_PATH, JSON.stringify(existing.slice(0, 150), null, 2), "utf-8");
 }
 
 export async function listAuditLogs(limit = 30): Promise<AuditLogEntry[]> {

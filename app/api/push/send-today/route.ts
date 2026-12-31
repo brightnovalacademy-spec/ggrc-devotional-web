@@ -31,22 +31,32 @@ export async function GET() {
 }
 
 export async function POST() {
-  const session = await getAdminSession();
-  if (!session.authenticated) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const session = await getAdminSession();
+    if (!session.authenticated) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const today = await getTodayDevotional();
+    if (!today) {
+      return NextResponse.json({ error: "No devotional available for today." }, { status: 404 });
+    }
+
+    const result = await sendDailyDevotionalPush(today);
+
+    try {
+      await logAdminAction(
+        session.email || "admin",
+        "Triggered immediate PWA push notification",
+        `Day ${today.dayNumber}: ${today.title} (sent=${result.sent})`
+      );
+    } catch {
+      // Never fail push response if audit log storage is unavailable
+    }
+
+    return NextResponse.json({ ok: true, devotional: today.title, ...result });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to send push notification.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  const today = await getTodayDevotional();
-  if (!today) {
-    return NextResponse.json({ error: "No devotional available for today." }, { status: 404 });
-  }
-
-  const result = await sendDailyDevotionalPush(today);
-  await logAdminAction(
-    session.email || "admin",
-    "Triggered immediate PWA push notification",
-    `Day ${today.dayNumber}: ${today.title} (sent=${result.sent})`
-  );
-
-  return NextResponse.json({ ok: true, devotional: today.title, ...result });
 }

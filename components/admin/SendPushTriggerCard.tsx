@@ -48,8 +48,11 @@ export function SendPushTriggerCard() {
 
     try {
       const res = await fetch("/api/push/send-today", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to send notification.");
+      const raw = await res.text();
+      const data = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      if (!res.ok) {
+        throw new Error(String(data.error || `Request failed (HTTP ${res.status}).`));
+      }
 
       setResultMsg(
         `Sent "${data.devotional}" to ${data.sent} device(s)${

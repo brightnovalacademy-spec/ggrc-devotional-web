@@ -16,9 +16,9 @@ export interface StoredPushSubscription {
 const LOCAL_PATH = path.join(process.cwd(), "content", "seed", "push-subscriptions.json");
 
 function configureVapid(): boolean {
-  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  const priv = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT || "mailto:admin@ggrcglobal.org";
+  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
+  const priv = process.env.VAPID_PRIVATE_KEY?.trim();
+  const subject = (process.env.VAPID_SUBJECT || "mailto:admin@ggrcglobal.org").trim();
   if (!pub || !priv) return false;
   webpush.setVapidDetails(subject, pub, priv);
   return true;

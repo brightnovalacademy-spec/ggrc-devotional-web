@@ -181,7 +181,7 @@ export async function sendDailyDevotionalPush(
     title: `Day ${devotional.dayNumber}: ${devotional.title}`,
     body: `${devotional.leadScriptureRef} (KJV) — Tap to read today's GGRC devotional & pray.`,
     url: `/devotional/${devotional.slug}?src=push`,
-    imageUrl: devotional.coverImage || undefined,
+    imageUrl: `/devotional/${devotional.slug}/opengraph-image`,
     tag: "ggrc-daily-devotional",
   });
 }
